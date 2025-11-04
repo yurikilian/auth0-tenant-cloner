@@ -2,13 +2,14 @@
   "name": "auth0-tenant-cloner",
   "version": "1.0.0",
   "description": "A CLI tool to migrate all entities from one Auth0 tenant to another using the Auth0 Management API",
+  "type": "module",
   "main": "dist/index.js",
   "bin": {
     "auth0-clone": "dist/cli.js"
   },
   "scripts": {
     "build": "tsc",
-    "dev": "ts-node src/cli.ts",
+    "dev": "tsx src/cli.ts",
     "start": "node dist/cli.js",
     "watch": "tsc --watch",
     "clean": "rm -rf dist",
@@ -36,7 +37,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
-    "ts-node": "^10.9.2",
+    "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }
 }
