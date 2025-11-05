@@ -59,7 +59,8 @@ export class MigrationOrchestrator {
     console.log('');
 
     if (this.options.dryRun) {
-      logger.warning('DRY RUN MODE - No changes will be made');
+      logger.warning('🔍 DRY RUN MODE - No changes will be made');
+      logger.info('This is a preview only. The target tenant will not be modified.');
       console.log('');
     }
 
@@ -80,8 +81,9 @@ export class MigrationOrchestrator {
         // Transform entities
         const transformedEntities = handler.transform(sourceEntities, this.idMap);
 
-        if (this.options.dryRun) {
-          spinner.succeed(`Would migrate ${transformedEntities.length} ${handler.name}`);
+        // DRY RUN: Only preview, don't create
+        if (this.options.dryRun === true) {
+          spinner.succeed(`[DRY RUN] Would migrate ${transformedEntities.length} ${handler.name}`);
           report.results.push({
             entity: handler.name,
             success: true,
@@ -89,8 +91,11 @@ export class MigrationOrchestrator {
             failed: 0,
             skipped: 0,
           });
+
+          // Update total for dry run preview
+          report.totalSuccess += transformedEntities.length;
         } else {
-          // Create entities in target
+          // ACTUAL MIGRATION: Create entities in target
           const result = await handler.create(this.targetClient, transformedEntities);
           report.results.push(result);
 
@@ -156,11 +161,12 @@ export class MigrationOrchestrator {
     console.log('');
 
     if (this.options.dryRun) {
-      logger.warning('This was a dry run. No actual changes were made.');
+      logger.warning('⚠️  DRY RUN COMPLETE - No actual changes were made to the target tenant.');
+      logger.info('Run the command again without --dry-run to perform the actual migration.');
     } else if (report.totalFailed === 0) {
-      logger.success('Migration completed successfully!');
+      logger.success('✅ Migration completed successfully!');
     } else {
-      logger.warning('Migration completed with some errors. Please review the logs.');
+      logger.warning('⚠️  Migration completed with some errors. Please review the logs.');
     }
   }
 }

@@ -29,6 +29,13 @@ program
 
       logger.info(`Source: ${chalk.cyan(config.source.domain)}`);
       logger.info(`Target: ${chalk.cyan(config.target.domain)}`);
+
+      // Debug: Show if dry-run is enabled
+      if (options.dryRun) {
+        logger.info(`Mode: ${chalk.yellow('DRY RUN (preview only)')}`);
+      } else {
+        logger.info(`Mode: ${chalk.green('LIVE (will make changes)')}`);
+      }
       console.log('');
 
       // Create clients
@@ -37,8 +44,8 @@ program
 
       // Create orchestrator
       const orchestrator = new MigrationOrchestrator(sourceClient, targetClient, {
-        dryRun: options.dryRun,
-        verbose: options.verbose,
+        dryRun: options.dryRun === true,
+        verbose: options.verbose === true,
       });
 
       // Run migration
